@@ -60,7 +60,7 @@ class GuardTests(unittest.TestCase):
         self.frames[24:, :4] = 1
         result = self.execute()
         self.assertIs(result[0], self.frames)
-        self.assertIn("第 2 段第 1 帧", result[3])
+        self.assertIn("segment 2, frame 1", result[3])
         self.assertEqual(self.plan("3").raw, {})
         self.switch["enabled"] = False
         self.assertEqual(self.plan().raw, {})
@@ -80,14 +80,38 @@ class GuardTests(unittest.TestCase):
     def test_no_false_alarm_on_global_gain(self):
         self.frames[24:] += 0.2
         report = self.execute()[3]
-        self.assertIn("未检测到", report)
+        self.assertIn("no abrupt jumps detected", report)
         self.switch["check_seams"] = False
-        self.assertNotIn("接缝检查", self.execute()[3])
+        self.assertNotIn("Seam check", self.execute()[3])
 
     def test_other_output_is_not_accepted(self):
         self.switch["images"] = ["1", 4]
         self.assertEqual(self.plan().raw, {})
         self.assertIs(self.guard.H3OpeningGuard().forward(self.frames)[0], self.frames)
+
+    def test_locales_match_node_definitions(self):
+        base = Path(__file__).parents[1] / "locales"
+        for language in ("en", "zh", "zh-TW"):
+            definitions = json.loads((base / language / "nodeDefs.json").read_text(encoding="utf-8"))
+            self.assertEqual(definitions.keys(), self.guard.NODE_CLASS_MAPPINGS.keys())
+            for name, cls in self.guard.NODE_CLASS_MAPPINGS.items():
+                with self.subTest(language=language, node=name):
+                    definition = definitions[name]
+                    inputs = cls.INPUT_TYPES()["required"]
+                    self.assertEqual(definition["inputs"].keys(), inputs.keys())
+                    self.assertEqual(set(definition["outputs"]), {str(i) for i in range(len(cls.RETURN_TYPES))})
+                    self.assertTrue(definition["display_name"])
+                    self.assertTrue(definition["description"])
+                    for section in ("inputs", "outputs"):
+                        for slot in definition[section].values():
+                            self.assertTrue(slot["name"] and slot["tooltip"])
+                    if language == "en":
+                        self.assertEqual(definition["description"], cls.DESCRIPTION)
+                        self.assertEqual(definition["display_name"], self.guard.NODE_DISPLAY_NAME_MAPPINGS[name])
+                        for key, (_, options) in inputs.items():
+                            self.assertEqual(definition["inputs"][key]["tooltip"], options["tooltip"])
+                    else:
+                        self.assertNotEqual(definition["description"], cls.DESCRIPTION)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 [project]
 name = "comfyui-h3-openingguard"
-version = "1.1.0"
-description = "Reduce local opening highlights on decoded clips, including H3 Motion Context Trim outputs. Optional MiniMax H3 Director grade bypass and seam checks. 通用接续防亮斑与导演台接缝检查。"
+version = "1.1.1"
+description = "Reduce local opening highlights on decoded clips, including H3 Motion Context Trim outputs. Optional MiniMax H3 Director grade bypass and seam checks."
 authors = [{ name = "Penumbrill" }]
 license = { file = "LICENSE" }
 dependencies = ["numpy"]

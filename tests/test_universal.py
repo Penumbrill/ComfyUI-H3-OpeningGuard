@@ -28,13 +28,23 @@ class ClipTests(unittest.TestCase):
         for i in range(3):
             x[i, 24:72, 48:96, :3] += .08 - .02 * i
         before = x.clone()
-        y, _ = self.run_guard(x, opening_frames=3)
+        y, report = self.run_guard(x, opening_frames=3)
+        self.assertEqual(report, "Adjusted 3/3 opening frames.")
         self.assertTrue(torch.equal(before, x))
         self.assertTrue(torch.equal(y[3:], x[3:]))
         self.assertTrue(torch.equal(y[..., 3], x[..., 3]))
         self.assertLess((y-self.base).abs().sum(), (x-self.base).abs().sum())
         self.assertTrue(torch.allclose(y[..., 0]-y[..., 1], x[..., 0]-x[..., 1]))
         self.assertLessEqual(float((x-y).max()), .04001)
+
+    def test_english_reports(self):
+        bad = self.base.clone()
+        bad[0] = float("nan")
+        for clip, opts, status in ((self.base, {}, "Unchanged"), (bad, {}, "Skipped"),
+                                   (self.base[:3], {}, "Skipped"), (self.base, {"enabled": False}, "Off")):
+            images, report = self.run_guard(clip, **opts)
+            self.assertIs(images, clip)
+            self.assertTrue(report.startswith(status) and report.isascii())
 
     def test_exposure_and_cut(self):
         self.base[0] += .055

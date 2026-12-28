@@ -22,19 +22,18 @@ class H3OpeningGuard:
     RETURN_TYPES = ("IMAGE",)
     RETURN_NAMES = ("images",)
     DESCRIPTION = (
-        "Connect Director.images directly here. Skips the Director's spatial "
-        "opening grade during generation. The image output is a pass-through. "
-        "接导演台 images，生成时跳过接续段开头的空间调色。"
+        "Skip the Director's local color adjustment at the start of each continuation. "
+        "Connect Director.images directly to this node before running the workflow."
     )
 
     @classmethod
     def INPUT_TYPES(cls):
         return {"required": {
-            "images": ("IMAGE", {"tooltip": "MiniMax H3 Director → images"}),
+            "images": ("IMAGE", {"tooltip": "Connect the first image output of MiniMax H3 Director directly."}),
             "enabled": ("BOOLEAN", {"default": True, "label_on": "ON", "label_off": "OFF",
-                         "tooltip": "Skip spatial opening grade / 防止开头明暗残影"}),
+                         "tooltip": "Skip the opening grade during generation. Existing frames pass through unchanged."}),
             "check_seams": ("BOOLEAN", {"default": True,
-                         "tooltip": "Report suspected jumps in merged clips / 接缝跳变提示"}),
+                         "tooltip": "Flag possible jumps in the Director report when exporting all clips. No frames are removed."}),
         }}
 
     def forward(self, images, enabled=True, check_seams=True):
@@ -75,11 +74,11 @@ def _seam_note(plan, frames, lengths, is_active):
         nearby = np.delete(delta, peak)
         checked += 1
         if delta[peak] > max(18., 3.5 * np.percentile(nearby, 80)):
-            alerts.append(f"第 {i+1} 段第 {peak-lo+1} 帧附近")
+            alerts.append(f"segment {i+1}, frame {peak-lo+1}")
     if alerts:
-        return "接缝检查｜" + "、".join(alerts) + "画面突变，请回看。若非预期切镜，可保留前段，调整后只重跑对应段。"
+        return "Seam check: review possible cuts near " + "; ".join(alerts) + "."
     if checked:
-        return f"接缝检查｜检查了 {checked} 处，开头 12 帧内未检测到明显单帧跳变。"
+        return f"Seam check: no abrupt jumps detected in the first 12 frames (joins checked: {checked})."
     return ""
 
 

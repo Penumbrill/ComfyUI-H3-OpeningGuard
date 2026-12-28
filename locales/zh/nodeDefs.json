@@ -1,21 +1,58 @@
 {
   "H3OpeningGuard": {
     "display_name": "H3 Opening Guard · 接续防亮斑",
+    "description": "跳过导演台在接续片段开头的局部调色。运行前请将导演台的 images 输出直连此节点。",
     "inputs": {
-      "images": {"name":"图像"},
-      "enabled": {"name":"防亮斑"},
-      "check_seams": {"name":"接缝检查"}
+      "images": {
+        "name": "图像",
+        "tooltip": "请直连 MiniMax H3 导演台的第一个图像输出。"
+      },
+      "enabled": {
+        "name": "防亮斑",
+        "tooltip": "生成时跳过片头调色，不修改已生成的画面。"
+      },
+      "check_seams": {
+        "name": "接缝检查",
+        "tooltip": "全部导出时检查接缝。报告中的 possible cuts 表示疑似跳镜，segment 和 frame 指段号和帧号。不会删帧。"
+      }
     },
-    "outputs": {"0":{"name":"图像"}}
+    "outputs": {
+      "0": {
+        "name": "图像",
+        "tooltip": "原样传递导演台输出的画面。"
+      }
+    }
   },
   "H3OpeningGuardUniversal": {
     "display_name": "H3 Opening Guard Universal · 通用接续防亮斑",
+    "description": "减弱片段开头稳定区域的短暂亮斑。裁掉重叠帧后、合并片段前接入，无需导演台。",
     "inputs": {
-      "images": {"name":"图像"},
-      "enabled": {"name":"启用"},
-      "opening_frames": {"name":"开头检查帧数"},
-      "strength": {"name":"强度"}
+      "images": {
+        "name": "图像",
+        "tooltip": "输入已解码并裁掉重叠帧的单个接续片段。"
+      },
+      "enabled": {
+        "name": "启用",
+        "tooltip": "关闭后原样输出画面。"
+      },
+      "opening_frames": {
+        "name": "开头检查帧数",
+        "tooltip": "检查片段开头的指定帧数，以随后的三帧为参考。"
+      },
+      "strength": {
+        "name": "强度",
+        "tooltip": "每个 RGB 通道最多减去 0.08 × 强度，通道范围为 0 到 1。"
+      }
     },
-    "outputs": {"0":{"name":"图像"},"1":{"name":"报告"}}
+    "outputs": {
+      "0": {
+        "name": "图像",
+        "tooltip": "保留原帧数和分辨率。"
+      },
+      "1": {
+        "name": "报告",
+        "tooltip": "Adjusted 表示已调整帧数与检查帧数，Unchanged 表示未检测到明确亮斑，Skipped 表示跳过，Off 表示关闭。"
+      }
+    }
   }
 }

@@ -1,0 +1,58 @@
+{
+  "H3OpeningGuard": {
+    "display_name": "H3 Opening Guard",
+    "description": "Skip the Director's local color adjustment at the start of each continuation. Connect Director.images directly to this node before running the workflow.",
+    "inputs": {
+      "images": {
+        "name": "Images",
+        "tooltip": "Connect the first image output of MiniMax H3 Director directly."
+      },
+      "enabled": {
+        "name": "Enabled",
+        "tooltip": "Skip the opening grade during generation. Existing frames pass through unchanged."
+      },
+      "check_seams": {
+        "name": "Check seams",
+        "tooltip": "Flag possible jumps in the Director report when exporting all clips. No frames are removed."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Images",
+        "tooltip": "Original Director output."
+      }
+    }
+  },
+  "H3OpeningGuardUniversal": {
+    "display_name": "H3 Opening Guard Universal",
+    "description": "Reduce brief bright patches in stable areas at the start of a decoded clip. Connect after trimming and before joining clips. No Director required.",
+    "inputs": {
+      "images": {
+        "name": "Images",
+        "tooltip": "One decoded continuation with the overlapping frames removed."
+      },
+      "enabled": {
+        "name": "Enabled",
+        "tooltip": "Turn off to pass the clip through unchanged."
+      },
+      "opening_frames": {
+        "name": "Opening frames",
+        "tooltip": "Number of opening frames to check. The next three frames provide the reference."
+      },
+      "strength": {
+        "name": "Strength",
+        "tooltip": "Maximum reduction per RGB channel is 0.08 times this value on a 0 to 1 scale."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Images",
+        "tooltip": "Clip with the original frame count and resolution."
+      },
+      "1": {
+        "name": "Report",
+        "tooltip": "Shows how many opening frames were adjusted or why the clip was left unchanged."
+      }
+    }
+  }
+}

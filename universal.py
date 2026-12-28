@@ -125,36 +125,36 @@ class H3OpeningGuardUniversal:
     RETURN_TYPES = ("IMAGE", "STRING")
     RETURN_NAMES = ("images", "report")
     DESCRIPTION = (
-        "Connect one decoded continuation after trimming and before concatenation. "
-        "Reduces local bright patches in stable areas. No Director required. "
-        "每个接续片段裁掉重叠帧后、合并前接入。只抑制开头局部亮斑。"
+        "Reduce brief bright patches in stable areas at the start of a decoded clip. "
+        "Connect after trimming and before joining clips. No Director required."
     )
 
     @classmethod
     def INPUT_TYPES(cls):
         return {"required": {
-            "images": ("IMAGE", {"tooltip": "One trimmed continuation / 单段接续画面"}),
-            "enabled": ("BOOLEAN", {"default": True}),
+            "images": ("IMAGE", {"tooltip": "One decoded continuation with the overlapping frames removed."}),
+            "enabled": ("BOOLEAN", {"default": True,
+                "tooltip": "Turn off to pass the clip through unchanged."}),
             "opening_frames": ("INT", {"default": 1, "min": 1, "max": 8,
-                "tooltip": "Frames to inspect before three reference frames / 开头检查帧数，随后三帧用作基准"}),
+                "tooltip": "Number of opening frames to check. The next three frames provide the reference."}),
             "strength": ("FLOAT", {"default": .5, "min": 0., "max": 1., "step": .05,
-                "tooltip": "Maximum reduction is 0.08 × strength / 最大亮度扣减为 0.08 × 强度"}),
+                "tooltip": "Maximum reduction per RGB channel is 0.08 times this value on a 0 to 1 scale."}),
         }}
 
     @torch.no_grad()
     def correct(self, images, enabled=True, opening_frames=1, strength=.5):
         if not enabled or strength <= 0:
-            return images, "Off / 已关闭"
+            return images, "Off"
         n = min(8, max(1, int(opening_frames)))
         if (images.ndim != 4 or images.shape[-1] < 3 or len(images) < n + 3
                 or min(images.shape[1:3]) < 32 or not images.is_floating_point()):
-            return images, "Skipped: need a floating point RGB batch, at least 32×32, N+3 frames / 片段过短或格式不支持"
+            return images, f"Skipped: provide at least {n+3} floating-point RGB frames of 32 x 32 pixels or larger."
         grid, shifts = _tiles(images[:n+3])
         if not np.isfinite(grid).all():
-            return images, "Skipped: invalid samples / 采样值异常"
+            return images, "Skipped: invalid pixel values."
         maps = _detect(grid, n)
         if not maps:
-            return images, "Unchanged: no confident local excess / 未发现可靠的局部亮斑，原样输出"
+            return images, "Unchanged: no clear local bright patch detected."
 
         # The input can be shared by other branches. Allocate only on a hit.
         out = images.clone()
@@ -170,4 +170,4 @@ class H3OpeningGuardUniversal:
             amount = torch.minimum((shade * min(1., strength)).to(rgb.dtype),
                                    rgb.amin(dim=-1).clamp_min_(0))
             rgb.sub_(amount.unsqueeze(-1))
-        return out, f"Adjusted {len(maps)}/{n} opening frames / 开头调整 {len(maps)} 帧"
+        return out, f"Adjusted {len(maps)}/{n} opening frames."

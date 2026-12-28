@@ -9,6 +9,15 @@
 
 ## 中文使用说明
 
+从 **1.1.1** 起，节点说明、参数和提示跟随 ComfyUI 界面语言，支持简体中文、繁體中文和英文。插件写入的报告统一使用英文，导演台原有的报告保持不变。
+
+| 报告内容 | 含义 |
+| --- | --- |
+| `Adjusted 1/3` | 检查了开头 3 帧，其中 1 帧已调整 |
+| `Unchanged` / `Skipped` / `Off` | 未检测到明确亮斑 / 输入不符合要求 / 已关闭或强度为零 |
+| `possible cuts near segment 2, frame 1` | 第 2 段第 1 帧附近疑似跳镜，请回看 |
+| `no abrupt jumps detected` | 接缝处未检测到明显跳变 |
+
 ### 安装
 
 在 ComfyUI-Manager 搜索 `comfyui-h3-openingguard`，或在 ComfyUI 根目录执行以下命令。只需安装一次。重启后端，刷新网页，双击画布搜索上表中的节点。通用节点从 **1.1.0** 开始提供，仅使用 ComfyUI 环境中的 PyTorch 和 NumPy，无需下载模型、导演台或其他接续插件。
@@ -53,6 +62,8 @@ git clone https://github.com/Penumbrill/ComfyUI-H3-OpeningGuard.git custom_nodes
 启用 `check_seams` 并选「全部导出」，把导演台的 `report` 接到文本预览。合并帧数匹配时，检查接续段开头最多 12 帧的突变。只提示疑似跳镜，不自动删帧或重跑。旧工作流可继续使用原节点。
 
 ## English guide
+
+Since **1.1.1**, node labels, descriptions and tooltips follow the ComfyUI locale. English, Simplified Chinese and Traditional Chinese are included. Guard reports use English. The Director's own report is preserved.
 
 ### Installation
 

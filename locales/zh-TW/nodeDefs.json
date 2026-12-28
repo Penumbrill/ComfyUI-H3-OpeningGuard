@@ -1,0 +1,58 @@
+{
+  "H3OpeningGuard": {
+    "display_name": "H3 Opening Guard · 接續防亮斑",
+    "description": "略過導演台在接續片段開頭的局部調色。執行前請將導演台的 images 輸出直接連到此節點。",
+    "inputs": {
+      "images": {
+        "name": "影像",
+        "tooltip": "請直接連接 MiniMax H3 導演台的第一個影像輸出。"
+      },
+      "enabled": {
+        "name": "防亮斑",
+        "tooltip": "生成時略過片頭調色，不修改已生成的畫面。"
+      },
+      "check_seams": {
+        "name": "接縫檢查",
+        "tooltip": "全部匯出時檢查接縫。報告中的 possible cuts 表示疑似跳鏡，segment 和 frame 指片段與影格編號。不會移除影格。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "影像",
+        "tooltip": "原樣傳遞導演台輸出的畫面。"
+      }
+    }
+  },
+  "H3OpeningGuardUniversal": {
+    "display_name": "H3 Opening Guard Universal · 通用接續防亮斑",
+    "description": "減弱片段開頭穩定區域的短暫亮斑。裁掉重疊影格後、合併片段前接入，無需導演台。",
+    "inputs": {
+      "images": {
+        "name": "影像",
+        "tooltip": "輸入已解碼並裁掉重疊影格的單一接續片段。"
+      },
+      "enabled": {
+        "name": "啟用",
+        "tooltip": "關閉後原樣輸出畫面。"
+      },
+      "opening_frames": {
+        "name": "開頭檢查影格數",
+        "tooltip": "檢查片段開頭的指定影格數，以隨後的三個影格為參考。"
+      },
+      "strength": {
+        "name": "強度",
+        "tooltip": "每個 RGB 色頻最多減去 0.08 × 強度，色頻範圍為 0 到 1。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "影像",
+        "tooltip": "保留原影格數和解析度。"
+      },
+      "1": {
+        "name": "報告",
+        "tooltip": "Adjusted 表示已調整與已檢查的影格數，Unchanged 表示未偵測到明確亮斑，Skipped 表示略過，Off 表示關閉。"
+      }
+    }
+  }
+}

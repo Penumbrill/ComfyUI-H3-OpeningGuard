@@ -12,7 +12,11 @@ If a bright area from the previous shot lingers at the start of a continuation, 
 
 ### 安装
 
-1. 先安装 [AIMixer 导演台](https://github.com/AIMixer/ComfyUI_MiniMaxH3_Director)，确认它能生成接续片段。
+**推荐搭配接续插件使用。** 想用本节点防亮斑，推荐 [AIMixer 导演台](https://github.com/AIMixer/ComfyUI_MiniMaxH3_Director) 的「段间引导」。如果只需要独立的音画接续，也可以选择 [H3 Motion Context](https://github.com/NikoDemon80/ComfyUI-H3-Motion-Context)。请按导演台提示，避免在同一套 ComfyUI 中同时安装两者。
+
+> 当前版本的防亮斑和接缝检查只支持导演台。单独使用 Motion Context 时，Guard 仅透传图像。
+
+1. 在导演台工作流中确认第二段能引用上一段。
 2. 在支持 Git 链接的安装器中粘贴本仓库地址，或进入 **ComfyUI 根目录**执行以下命令。两种方式任选一种。
 3. 重启 ComfyUI 后端，刷新网页。双击画布搜索 `H3 Opening Guard`。不需要额外模型。
 
@@ -46,7 +50,11 @@ git clone https://github.com/Penumbrill/ComfyUI-H3-OpeningGuard.git custom_nodes
 
 ### Installation
 
-1. Install [AIMixer MiniMax H3 Director](https://github.com/AIMixer/ComfyUI_MiniMaxH3_Director) and check that continuations work.
+**Recommended continuation setup.** Use the built-in continuity controls in [AIMixer MiniMax H3 Director](https://github.com/AIMixer/ComfyUI_MiniMaxH3_Director) for opening protection. For standalone video and audio continuation, [H3 Motion Context](https://github.com/NikoDemon80/ComfyUI-H3-Motion-Context) is another option. Director advises against installing both in the same ComfyUI environment.
+
+> This version requires Director for both opening protection and seam checks. With Motion Context alone, Guard passes images through unchanged.
+
+1. In your Director workflow, check that the second segment can reference the previous segment.
 2. Use a Git URL installer or run the following command from the **ComfyUI root**.
 3. Restart the backend, refresh the browser and search for **H3 Opening Guard**. No additional model is needed.
 

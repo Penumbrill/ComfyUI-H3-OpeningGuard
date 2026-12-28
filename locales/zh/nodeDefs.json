@@ -1,0 +1,11 @@
+{
+  "H3OpeningGuard": {
+    "display_name": "H3 Opening Guard · 接续防亮斑",
+    "inputs": {
+      "images": {"name":"图像"},
+      "enabled": {"name":"防亮斑"},
+      "check_seams": {"name":"接缝检查"}
+    },
+    "outputs": {"0":{"name":"图像"}}
+  }
+}

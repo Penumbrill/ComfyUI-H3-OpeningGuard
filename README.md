@@ -2,79 +2,81 @@
 
 [中文使用说明](#中文使用说明) · [English guide](#english-guide) · [MITNC-1.0](LICENSE)
 
-当上一段的灯光、窗户或天空在下一段开头留下亮斑时，可以用这个节点跳过 [MiniMax H3 Director](https://github.com/AIMixer/ComfyUI_MiniMaxH3_Director) 的开头空间调色。可选的接缝检查会在导演台报告中标记疑似跳镜的位置。
-
-If a bright area from the previous shot lingers at the start of a continuation, this node lets you skip the Director’s opening grade. An optional check flags sudden visual changes near joins in the Director report.
-
-![ComfyUI 实拍 · Director → H3 Opening Guard → ColorTransfer, Load Image → image_ref](docs/wiring.png)
+| 你的工作流 · Workflow | 搜索节点 · Search for | 作用 · Purpose |
+| --- | --- | --- |
+| Motion Context、普通视频片段 · Decoded clips | **H3 Opening Guard Universal** | 抑制片头局部亮斑 · Reduce local opening highlights |
+| MiniMax H3 Director · 导演台 | **H3 Opening Guard** | 跳过开头空间调色，检查接缝 · Skip the opening grade and flag possible cuts |
 
 ## 中文使用说明
 
 ### 安装
 
-**推荐搭配接续插件使用。** 想用本节点防亮斑，推荐 [AIMixer 导演台](https://github.com/AIMixer/ComfyUI_MiniMaxH3_Director) 的「段间引导」。如果只需要独立的音画接续，也可以选择 [H3 Motion Context](https://github.com/NikoDemon80/ComfyUI-H3-Motion-Context)。请按导演台提示，避免在同一套 ComfyUI 中同时安装两者。
-
-> 当前版本的防亮斑和接缝检查只支持导演台。单独使用 Motion Context 时，Guard 仅透传图像。
-
-1. 在导演台工作流中确认第二段能引用上一段。
-2. 在支持 Git 链接的安装器中粘贴本仓库地址，或进入 **ComfyUI 根目录**执行以下命令。两种方式任选一种。
-3. 重启 ComfyUI 后端，刷新网页。双击画布搜索 `H3 Opening Guard`。不需要额外模型。
+在 ComfyUI-Manager 搜索 `comfyui-h3-openingguard`，或在 ComfyUI 根目录执行以下命令。只需安装一次。重启后端，刷新网页，双击画布搜索上表中的节点。通用节点从 **1.1.0** 开始提供，仅使用 ComfyUI 环境中的 PyTorch 和 NumPy，无需下载模型、导演台或其他接续插件。
 
 ```sh
 git clone https://github.com/Penumbrill/ComfyUI-H3-OpeningGuard.git custom_nodes/ComfyUI-H3-OpeningGuard
 ```
 
-### 接线
+### 通用版 · H3 Opening Guard Universal
 
-上图折叠了导演台，方便看清端口。右侧的 `ColorTransfer` 和下方的 `Load Image` 是 ComfyUI 原生节点。防亮斑本身不需要参考图。
+推荐搭配 [H3 Motion Context](https://github.com/NikoDemon80/ComfyUI-H3-Motion-Context)，也可接其他输出 `IMAGE` 帧序列的节点。
+
+```text
+片段 A ───────────────────────────────────────────→ 合并 A + B
+片段 B → VAE 解码 → Motion Context Trim → Universal ──↗
+                          └─ audio ──────────────→ 音频拼接
+```
+
+1. 把 Trim 的 `images` 接通用节点的 `images`，再把输出送去合并。其他工作流可直接接单段解码画面。每个后续片段各接一次。合并后再接只会检查整条视频的开头。
+2. 从 `opening_frames = 1`、`strength = 0.50` 开始。若前 3 帧都有亮斑，可设为 3。片段至少需要检查帧数加 3 帧。把 `report` 接到文本预览可查看调整结果。
+3. 若 Trim 有 `level_first_frame`，建议先单用其中一种校正，避免重复压暗。音频使用 Trim 的输出，保持原帧率。
+
+节点用随后三帧估计局部亮度，检测到稳定区域短暂偏亮时才减弱亮斑。它会尝试对齐相机平移，仅对分析数据做匹配。输出保持原分辨率、帧数和帧序，不放大、不插帧、不二次采样。默认每个 RGB 通道最多减去 0.04（0–1 范围）。未命中或关闭时原样返回。命中时为保护其他分支会复制该段图像批次，长片段需留出相应内存或显存。
+
+**限制**　运动、遮挡和真实闪光可能误判。手电筒、闪电或舞台灯光等刻意保留的光效建议关闭。全局曝光变化、持续过曝与已经丢失的高光细节不属于修复范围。
+
+### 导演台版 · H3 Opening Guard
+
+使用 [AIMixer 导演台](https://github.com/AIMixer/ComfyUI_MiniMaxH3_Director) 时推荐沿用原节点，默认不叠加通用版。下图折叠了导演台，方便看清连接。右侧的参考图校色为可选步骤。
+
+![ComfyUI 实拍 · Director → H3 Opening Guard → ColorTransfer, Load Image → image_ref](docs/wiring.png)
 
 | 从 | 接到 |
 | --- | --- |
-| 导演台的第一个输出 `images` | **直接**连接 H3 Opening Guard 的 `images` |
-| H3 Opening Guard 的 `images` | ColorTransfer 的 `image_target` |
-| Load Image 的 `IMAGE` | ColorTransfer 的 `image_ref` |
-| ColorTransfer 的 `image` | 原视频合成节点的 `images` |
+| 导演台第一个输出 `images` | **直连** H3 Opening Guard 的 `images` |
+| H3 Opening Guard 的 `images` | 视频合成的 `images`，或原生 ColorTransfer 的 `image_target` |
+| 可选的 Load Image 输出 `IMAGE` | ColorTransfer 的 `image_ref` |
+| ColorTransfer 的 `image` | 视频合成节点的 `images` |
 
-音频和帧率沿用原来的接线。图中校色示例为 `reinhard_lab`、`per_frame`、强度 `0.40`。不需要全片校色时，直接把 Guard 输出接到视频合成节点即可。
+开启「段间引导」和后续段的「引用上段」，重新生成对应段。原节点通过提交钩子识别直连关系，在该导演台执行期间跳过 `match_export_opening_grade`，不改上游文件。所有共用此导演台的输出都会生效。接口不可用时保留原处理并记录警告。控制台的 `skipped spatial opening grade` 表示确实跳过了一次调色。
 
-### 使用与验证
-
-- **防亮斑 / enabled** 默认开启。把「段间引导」和后续段的「引用上段」打开，重新生成要检查的接续段。首段没有上段可匹配，旧缓存里的画面也不会被改写。
-- **接缝检查 / check_seams** 默认开启。选「全部导出」，把导演台的 `report` 接到文本预览。合并帧数与分段匹配时，检查接续段开头最多 12 帧。快速运镜、闪光可能误报，缓慢漂移可能漏报。它只提示位置，不自动删帧或重跑。
-- **对比效果** 时保持种子和其他选项相同，关闭防亮斑或旁路节点后重跑同一段。报告中的 `H3 Opening Guard · ON` 表示已启用。控制台出现 `skipped spatial opening grade` 才表示实际跳过了一次处理。
-- **分组开关可选**。图中使用 [Danbooru Gallery](https://github.com/Aaalice233/ComfyUI-Danbooru-Gallery) 的组忽略管理器。只把 Guard 放进「接续防亮斑」，另把 Load Image 与 ColorTransfer 放进「参考图校色」，再把这两个组分别加入管理器。
-
-<img src="docs/switch.png" width="490" alt="组忽略管理器中独立开启的接续防亮斑与参考图校色 / Independent group switches">
+启用 `check_seams` 并选「全部导出」，把导演台的 `report` 接到文本预览。合并帧数匹配时，检查接续段开头最多 12 帧的突变。只提示疑似跳镜，不自动删帧或重跑。旧工作流可继续使用原节点。
 
 ## English guide
 
 ### Installation
 
-**Recommended continuation setup.** Use the built-in continuity controls in [AIMixer MiniMax H3 Director](https://github.com/AIMixer/ComfyUI_MiniMaxH3_Director) for opening protection. For standalone video and audio continuation, [H3 Motion Context](https://github.com/NikoDemon80/ComfyUI-H3-Motion-Context) is another option. Director advises against installing both in the same ComfyUI environment.
-
-> This version requires Director for both opening protection and seam checks. With Motion Context alone, Guard passes images through unchanged.
-
-1. In your Director workflow, check that the second segment can reference the previous segment.
-2. Use a Git URL installer or run the following command from the **ComfyUI root**.
-3. Restart the backend, refresh the browser and search for **H3 Opening Guard**. No additional model is needed.
+Search ComfyUI-Manager for `comfyui-h3-openingguard` or run the command below from your ComfyUI root. Restart the backend and refresh the browser. Both nodes come in one package. Universal requires version **1.1.0** or later and uses only the PyTorch and NumPy already in ComfyUI.
 
 ```sh
 git clone https://github.com/Penumbrill/ComfyUI-H3-OpeningGuard.git custom_nodes/ComfyUI-H3-OpeningGuard
 ```
 
-### Wiring and controls
+### Universal · decoded clips
 
-The first screenshot shows a collapsed Director. Connect its first output, `images`, **directly** to Guard. For optional reference grading, route Guard to the built-in ColorTransfer’s `image_target` and Load Image’s `IMAGE` to `image_ref`. Send the result to your video encoder. The example uses `reinhard_lab`, `per_frame` and strength `0.40`. Without reference grading, connect Guard straight to the encoder. Keep the original audio and frame rate connections.
+Connect [H3 Motion Context Trim](https://github.com/NikoDemon80/ComfyUI-H3-Motion-Context)’s `images` or any single decoded continuation to **H3 Opening Guard Universal**. Send the output to your concatenation node. Repeat for each continuation **before** combining clips. Keep Trim’s audio connected to your audio chain. If Trim offers `level_first_frame`, try one correction at a time.
 
-- **enabled** defaults to on. Enable continuity and reference the previous segment. Regenerate the continuation. The first segment and already rendered files are unaffected. For a comparison, bypass Guard or switch it off and rerun the same segment with the same seed.
-- **check_seams** defaults to on. Select full export and connect Director’s `report` to a text preview. When segment counts match the merged video, the check looks at up to 12 opening frames per active join. A flash or fast pan can trigger a warning. Gradual drift can go unnoticed. No frames are cut or regenerated.
-- **Verification** — `H3 Opening Guard · ON` indicates activation. The console message `skipped spatial opening grade` confirms an actual skip. The optional [Group Ignore Manager](https://github.com/Aaalice233/ComfyUI-Danbooru-Gallery) shown above controls Guard and the two reference nodes in separate groups.
+Start with `opening_frames = 1` and `strength = 0.50`. Increase the frame count only if a patch lasts longer. The node needs three more frames than the selected window. Connect `report` to a text preview for the outcome.
 
-### Compatibility · 兼容性
+Universal uses three following frames as a local brightness baseline and estimates camera pans for analysis. It subtracts a smooth, bounded offset in stable areas, up to 0.04 per channel at default strength on a 0–1 scale. It leaves the remaining frames untouched. No resizing of output frames, resampling, interpolation between frames or audio processing. When disabled or uncertain, it passes the original batch through. A correction requires an extra copy of the clip in RAM or VRAM.
 
-Tested with ComfyUI 0.42.5 and [Director 6aad6da](https://github.com/AIMixer/ComfyUI_MiniMaxH3_Director/commit/6aad6da). On submission, a prompt hook reads the direct link and inline switches, then scopes a runtime wrapper around `match_export_opening_grade` to that Director execution. All branches sharing the Director see the same result. The IMAGE tensor passes through unchanged. The node cannot repair an existing video, force continuous camera motion, or fix audio. If the upstream hook is missing, the node logs a warning and passes images through.
+Fast movement, occlusion and intentional flashes can confuse detection. Bypass it for deliberate lighting effects. It cannot recover clipped detail or fix persistent overexposure.
 
-插件在提交时识别直连节点和节点内开关，在对应导演台执行期间跳过调色，不修改导演台文件。同一导演台的所有输出分支共享效果。节点不放大、不二采、不处理音频，也无法修复已导出的视频。上游接口缺失时会警告并透传图像。升级前的工作流仍可使用 `extra.H3_OpeningGrade = false`，换成可视化节点后请移除旧标记。
+### Director · original node
+
+Connect the first `images` output of [MiniMax H3 Director](https://github.com/AIMixer/ComfyUI_MiniMaxH3_Director) **directly** to **H3 Opening Guard**, then to your video encoder. The screenshot above shows optional native grading. Route Guard to ColorTransfer’s `image_target`, Load Image to `image_ref`, and ColorTransfer to the encoder. Keep the original audio and frame rate connections.
+
+Enable continuity and referencing the previous segment, then regenerate the continuation. A submission hook scopes the opening-grade bypass to this Director execution, affecting all its branches. No Director files are edited. Missing hooks produce a warning and leave the upstream behavior intact. Look for `skipped spatial opening grade` in the console. For optional cut detection, enable `check_seams`, select full export and preview Director’s `report`. When frame counts match, up to 12 opening frames per join are checked. No frames are removed or regenerated.
 
 ## License
 

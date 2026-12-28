@@ -7,5 +7,15 @@
       "check_seams": {"name":"接缝检查"}
     },
     "outputs": {"0":{"name":"图像"}}
+  },
+  "H3OpeningGuardUniversal": {
+    "display_name": "H3 Opening Guard Universal · 通用接续防亮斑",
+    "inputs": {
+      "images": {"name":"图像"},
+      "enabled": {"name":"启用"},
+      "opening_frames": {"name":"开头检查帧数"},
+      "strength": {"name":"强度"}
+    },
+    "outputs": {"0":{"name":"图像"},"1":{"name":"报告"}}
   }
 }

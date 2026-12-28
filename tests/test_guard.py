@@ -36,6 +36,7 @@ class GuardTests(unittest.TestCase):
         self.addCleanup(modules.stop)
         spec = importlib.util.spec_from_file_location("guard", Path(__file__).parents[1] / "__init__.py")
         self.guard = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = self.guard
         spec.loader.exec_module(self.guard)
         self.submit = handlers[0]
         self.switch = {"images": ["1", 0]}

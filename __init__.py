@@ -1,4 +1,4 @@
-"""H3 Opening Guard for the AIMixer MiniMax H3 Director."""
+"""H3 Opening Guard for decoded clips and AIMixer MiniMax H3 Director."""
 from contextvars import ContextVar
 from functools import wraps
 import json
@@ -8,6 +8,7 @@ import sys
 import numpy as np
 import nodes
 from server import PromptServer
+from .universal import H3OpeningGuardUniversal
 
 log = logging.getLogger("H3-OpeningGuard")
 _DIRECTOR = "MiniMaxH3Director"
@@ -40,8 +41,14 @@ class H3OpeningGuard:
         return (images,)
 
 
-NODE_CLASS_MAPPINGS = {"H3OpeningGuard": H3OpeningGuard}
-NODE_DISPLAY_NAME_MAPPINGS = {"H3OpeningGuard": "H3 Opening Guard"}
+NODE_CLASS_MAPPINGS = {
+    "H3OpeningGuard": H3OpeningGuard,
+    "H3OpeningGuardUniversal": H3OpeningGuardUniversal,
+}
+NODE_DISPLAY_NAME_MAPPINGS = {
+    "H3OpeningGuard": "H3 Opening Guard",
+    "H3OpeningGuardUniversal": "H3 Opening Guard Universal",
+}
 
 
 def _seam_note(plan, frames, lengths, is_active):
